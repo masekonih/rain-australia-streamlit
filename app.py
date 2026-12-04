@@ -16,12 +16,15 @@ def load_artifacts():
 
 pipeline, metadata = load_artifacts()
 
+# --- HEADER UTAMA ---
 st.title("🌦️ Sistem Prediksi Hujan Keesokan Hari (Australia)")
 st.markdown(
     f"Aplikasi Machine Learning berbasis **{metadata['best_model_name']} Classifier** "
     "untuk memprediksi potensi hujan esok hari (`RainTomorrow`) berdasarkan indikator meteorologi harian."
 )
+st.divider()
 
+# --- SIDEBAR ---
 st.sidebar.header("📍 Lokasi & Waktu Pengamatan")
 default_loc_idx = metadata["locations"].index("Sydney") if "Sydney" in metadata["locations"] else 0
 location = st.sidebar.selectbox("Stasiun Cuaca (Location)", metadata["locations"], index=default_loc_idx)
@@ -29,6 +32,17 @@ month = st.sidebar.slider("Bulan Pengamatan (1 = Jan, 12 = Des)", min_value=1, m
 rain_today_label = st.sidebar.radio("Apakah Hari Ini Hujan? (RainToday)", ["Tidak (No)", "Ya (Yes)"])
 rain_today = 1 if "Ya" in rain_today_label else 0
 
+st.sidebar.divider()
+st.sidebar.info(
+    "**📊 Performa Model (Test Set)**\n"
+    "- **Algoritma:** XGBoost Classifier\n"
+    "- **ROC-AUC:** 0.8954\n"
+    "- **Recall (Hujan):** 79.39%\n"
+    "- **Accuracy:** 81.90%\n\n"
+    "*Dikembangkan oleh Eko Sapdo Wigoro*"
+)
+
+# --- INPUT PARAMETER UTAMA ---
 st.subheader("Parameter Utama Cuaca Harian")
 col1, col2, col3 = st.columns(3)
 
@@ -59,6 +73,7 @@ with st.expander("Parameter Suhu & Angin Tambahan (Opsional — Terisi Nilai Med
         wind_dir_9am = st.selectbox("Arah Angin Jam 9 Pagi", metadata["wind_dirs"], index=metadata["wind_dirs"].index(metadata["default_modes"]["WindDir9am"]))
         wind_dir_3pm = st.selectbox("Arah Angin Jam 3 Sore", metadata["wind_dirs"], index=metadata["wind_dirs"].index(metadata["default_modes"]["WindDir3pm"]))
 
+# --- TOMBOL & HASIL PREDIKSI ---
 if st.button("🔍 Prediksi Cuaca Besok", type="primary", use_container_width=True):
     input_data = dict(metadata["default_medians"])
     input_data.update(metadata["default_modes"])
@@ -86,9 +101,10 @@ if st.button("🔍 Prediksi Cuaca Besok", type="primary", use_container_width=Tr
     df_input = pd.DataFrame([input_data])[metadata["feature_columns"]]
     pred = pipeline.predict(df_input)[0]
     proba = pipeline.predict_proba(df_input)[0]
+    rain_prob = float(proba[1])
 
     st.divider()
-    res_col1, res_col2 = st.columns([2, 1])
+    res_col1, res_col2 = st.columns([1.6, 1])
     with res_col1:
         if pred == 1:
             st.error(f"### 🌧️ DIPREDIKSI HUJAN ESOK HARI di {location}")
@@ -96,6 +112,12 @@ if st.button("🔍 Prediksi Cuaca Besok", type="primary", use_container_width=Tr
         else:
             st.success(f"### ☀️ DIPREDIKSI TIDAK HUJAN (CERAH/BERAWAN) di {location}")
             st.write("Kondisi atmosfer relatif stabil dengan peluang hujan yang rendah untuk keesokan harinya.")
+        
+        if 0.40 <= rain_prob <= 0.55:
+            st.caption("⚠️ *Catatan: Probabilitas berada di area transisi (borderline). Perubahan cuaca lokal masih mungkin terjadi.*")
+
     with res_col2:
-        st.metric("Probabilitas Hujan (Yes)", f"{proba[1]*100:.1f}%")
-        st.metric("Probabilitas Tidak Hujan (No)", f"{proba[0]*100:.1f}%")
+        m1, m2 = st.columns(2)
+        m1.metric("Probabilitas Hujan", f"{rain_prob*100:.1f}%")
+        m2.metric("Tidak Hujan", f"{float(proba[0])*100:.1f}%")
+        st.progress(rain_prob, text="Indikator Peluang Hujan")
