@@ -52,4 +52,20 @@ streamlit run app.py
 
 - **Bukan prakiraan BMKG/BoM resmi:** Aplikasi ini bersifat edukatif/analitik dan tidak menggantikan peringatan cuaca resmi maupun sistem radar meteorologi.
 - **Imputasi median & modus:** Parameter suhu dan angin opsional terisi otomatis dari `default_medians` dan `default_modes` pada metadata; akurasi dapat turun bila kondisi ekstrem tidak terisi.
-- **Zona transisi (borderline):** Probabilitas di kisaran `0.40–0.55` dit
+- **Zona transisi (borderline):** Probabilitas di kisaran `0.40–0.55` ditandai sebagai area transisi yang sensitif terhadap perubahan cuaca lokal.
+- **Konsistensi nama fitur:** Pastikan kunci `input_data` di `app.py` selaras persis dengan `metadata["feature_columns"]` saat *inference*.
+
+## 4. Hasil Evaluasi Model dan Cara Membacanya
+
+- **Performa Test Set (tercantum di sidebar aplikasi):**
+  - **Algoritma:** XGBoost Classifier
+  - **ROC-AUC:** `0.8954`
+  - **Recall (Hujan):** `79.39%`
+  - **Accuracy:** `81.90%`
+- **Cara membaca:** Prioritaskan **ROC-AUC** dan **Recall (Hujan)** untuk menilai kemampuan model menangkap kejadian hujan, lalu bandingkan dengan probabilitas dua kelas sebelum mengambil keputusan berbasis cuaca.
+
+## 5. Langkah Berikutnya Setelah Hand Over
+
+1. **Kalibrasi threshold:** Evaluasi ambang probabilitas optimal sesuai kebutuhan domain (misalnya mitigasi logistik atau pertanian).
+2. **Audit konsistensi skema:** Periksa penamaan *key* pada `input_data` (`Cloud3pn`/`Cloud9an`/`WindDirgan`) agar tidak ada selisih dengan kolom pelatihan.
+3. **Monitoring drift:** Pantau pergeseran distribusi musim, curah hujan, dan ketersediaan artefak `.joblib` secara berkala.
