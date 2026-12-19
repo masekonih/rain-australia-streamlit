@@ -4,6 +4,20 @@ Aplikasi web interaktif berbasis **Streamlit** untuk memprediksi potensi hujan e
 
 - **Repository:** `https://github.com/masekonih/rain-australia-streamlit`
 
+## Ringkasan Pemodelan
+
+- **Dataset:** `weatherAUS.csv` (data meteorologi harian stasiun cuaca Australia)
+- **Target:** `RainTomorrow` (prediksi potensi hujan keesokan hari)
+- **Pipeline & Model:** XGBoost Classifier (`rain_aus_pipeline.joblib`) + metadata (`rain_aus_metadata.joblib`)
+- **Evaluasi Data Uji:** ROC-AUC `0,8954` | Recall (Hujan) `79,39%` | Accuracy `81,90%`
+
+## Isi Repositori
+
+- `app.py` — Antarmuka interaktif Streamlit untuk input parameter cuaca harian dan prediksi hujan esok hari.
+- `rain_aus_pipeline.joblib` — Pipeline terlatih untuk inferensi `RainTomorrow`.
+- `rain_aus_metadata.joblib` — Daftar lokasi, nilai median/modus bawaan, dan daftar kolom fitur.
+- `requirements.txt` — Daftar dependensi paket Python (`streamlit>=1.35.0`, `scikit-learn==1.6.1`, `xgboost==3.4.1`, `joblib==1.6.0`, `pandas==2.2.3`, `numpy==2.4.6`).
+
 ## 1. Tujuan, Cara Menjalankan & Versi Library
 
 ### Tujuan
